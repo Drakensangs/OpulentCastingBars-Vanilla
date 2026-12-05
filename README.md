@@ -38,5 +38,5 @@ More animated previews on the [**original addon**](https://www.curseforge.com/wo
 <img width="913" height="398" alt="ocb6" src="https://github.com/user-attachments/assets/2418f746-7d19-485f-8df2-18b1ee45d6cc" />
 <img width="997" height="368" alt="ocb7" src="https://github.com/user-attachments/assets/a6b1ea8d-e099-450e-81a8-9a29bb7047fe" />
 <img width="986" height="387" alt="ocb8" src="https://github.com/user-attachments/assets/1d348d8e-39c2-48ec-b544-68c5bee6cc19" />
-<img width="1399" height="1101" alt="ocb9" src="https://github.com/user-attachments/assets/adc39b41-b900-40f8-9cb6-cc0ea6039a33" />
-<img width="1388" height="1097" alt="ocb10" src="https://github.com/user-attachments/assets/581dd0ea-15b3-4c8c-b3ea-15bfd10a130b" />
+<img width="1388" height="1098" alt="ocbopt1" src="https://github.com/user-attachments/assets/afb03270-bf4e-4e7b-992f-f3e98552084e" />
+<img width="1384" height="1094" alt="ocbopt2" src="https://github.com/user-attachments/assets/c0b2665b-435b-40cb-a5a1-32ee5ec783e1" />
