@@ -1,6 +1,6 @@
 -- ============================================================
 --  Opulent Casting Bars - Particles_Bronze.lua
---  Rightward sand grains follow individual sine waves and periodic gusts.
+--  Sand grains (rightward, or leftward on emptying bars) follow individual sine waves and periodic gusts.
 --  Golden tip sparks arc under gravity beside a dense, short-lived glow.
 -- ============================================================
 
@@ -82,12 +82,20 @@ local fadeT        = 0
 local windAccum    = 0
 
 -- Allocate the first idle sand grain.
-local function SpawnSand(barLX, barCY, barH)
+-- Sand flows with the fill: rightward while filling, leftward while a
+-- channel (or reverse-fill style) empties the bar from right to left.
+local function FlowDir()
+    return (SCB.Bar and SCB.Bar.fillEmptying) and -1 or 1
+end
+
+local function SpawnSand(barLX, barRX, barCY, barH)
     for _, g in ipairs(sandParts) do
         if not g.active then
             local col = COLS[math.random(#COLS)]
             g.active   = true
-            g.x        = barLX - 2
+            local dir  = FlowDir()
+            g.dir      = dir
+            g.x        = dir > 0 and (barLX - 2) or (barRX + 2)
             g.y0       = barCY + rand(-barH * 0.18, barH * 0.18)
             g.y        = g.y0
             g.vx       = rand(SAND_VX_MIN, SAND_VX_MAX)
@@ -99,7 +107,7 @@ local function SpawnSand(barLX, barCY, barH)
             g.life     = 0
             local r    = math.random()
             g.maxAlpha = r * r * 0.75 + 0.08
-            g.deadX    = 0
+            g.deadX    = dir > 0 and (barRX + 4) or (barLX - 4)
             local size = math.random(2) == 1 and 1 or 2
             g.tex:SetSize(size, size)
             g.tex:SetVertexColor(col[1], col[2], col[3])
@@ -125,16 +133,16 @@ local function UpdateSand(g, dt, barRX, gFade)
     if not g.active then return end
     g.life = g.life + dt
     local vx = g.vx + WIND_BOOST * GetGust(g.windOff) * 0.45
-    g.x = g.x + vx * dt
+    local dir = g.dir or 1
+    g.x = g.x + vx * dt * dir
     g.y = g.y0
         + sin(g.life * g.frq + g.phase) * g.amp
         + g.drift * g.life
-    if g.deadX == 0 then g.deadX = barRX + 4 end
     local fadeIn  = math.min(g.life / 0.12, 1)
-    local distEnd = g.deadX - g.x
+    local distEnd = (g.deadX - g.x) * dir
     local fadeOut = distEnd < 22 and (distEnd / 22) or 1
     local alpha   = g.maxAlpha * fadeIn * fadeOut * (gFade or 1)
-    if g.x >= g.deadX or g.life > 5 then
+    if distEnd <= 0 or g.life > 5 then
         g.active = false ; g.tex:SetAlpha(0) ; return
     end
     g.tex:SetAlpha(alpha)
@@ -228,7 +236,7 @@ function FX.Init(container, bar)
         tex:SetAlpha(0)
         sandParts[i] = {
             tex=tex, active=false,
-            x=0, y=0, y0=0, vx=0,
+            x=0, y=0, y0=0, vx=0, dir=1,
             amp=0, frq=0, phase=0, drift=0, windOff=0,
             life=0, maxAlpha=0, deadX=0,
         }
@@ -317,7 +325,7 @@ function FX.Update(dt, progress, frontX, cy, barW, barH, fillLX, fillW)
     sandSpawnAcc = sandSpawnAcc + dt
     if sandSpawnAcc >= SAND_SPAWN_RATE then
         sandSpawnAcc = 0
-        for _ = 1, math.random(3, 5) do SpawnSand(barLX, barCY, barH) end
+        for _ = 1, math.random(3, 5) do SpawnSand(barLX, barRX, barCY, barH) end
     end
 
     -- Emit ballistic tip debris.

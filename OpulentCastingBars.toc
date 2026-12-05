@@ -1,8 +1,21 @@
 ## Interface: 11200
 ## Title: Opulent Casting Bars
+## Title-deDE: Opulente Zauberleisten
+## Title-esES: Barras de lanzamiento opulentas
+## Title-frFR: Barres d'incantation opulentes
+## Title-koKR: 화려한 시전바
+## Title-zhCN: 华丽施法条
+## Title-zhTW: 華麗施法條
 ## Notes: Highly visual casting bars with per-school magic textures and animations.
+## Notes-deDE: Visuell eindrucksvolle Zauberleisten mit schulenspezifischen Magietexturen und Animationen.
+## Notes-esES: Barras de lanzamiento muy visuales con texturas mágicas y animaciones para cada escuela.
+## Notes-frFR: Barres d'incantation très visuelles avec des textures magiques et des animations par école de magie.
+## Notes-koKR: 주문 계열별 마법 텍스처와 애니메이션을 제공하는 화려한 시전바입니다.
+## Notes-zhCN: 具有各法术系专属魔法材质与动画的华丽施法条。
+## Notes-zhTW: 具備各法術系專屬魔法材質與動畫的華麗施法條。
 ## Author: Original addon: SimonPdv; Vanilla 1.12.1 version: Drakensangs
-## Version: 1.0
+## Version: 1.1
+## IconTexture: Interface\Icons\Spell_holy_heal
 ## SavedVariables: OpulentCastingBarsDB
 ## SavedVariablesPerCharacter: OpulentCastingBarsCharDB
 ## Dependencies: !!!ClassicAPI
@@ -95,4 +108,3 @@ Options.lua
 # Profiles and slash commands
 Profiles.lua
 Commands.lua
-

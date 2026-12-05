@@ -56,7 +56,6 @@ L["Use school -> style assignments"] = "使用 法术类型 -> 样式 分配"
 L["Default / Fixed Style"] = "默认 / 固定样式"
 L["Used when detection is off, or for unknown schools."] = "在关闭检测或遇到未知法术类型时使用。"
 L["Preview Any Style"] = "预览任意样式"
-L["Pick a style to preview it."] = "选择一个样式即可预览。"
 
 -- ---- Text tab ----------------------------------------------
 L["Font"] = "字体"
@@ -79,7 +78,7 @@ L["Name & timer color"] = "名称和计时颜色"
 L["Preview Text"] = "预览文字"
 
 -- ---- Schools tab -------------------------------------------
-L["Enable \"Use school -> style assignments\" on the Style page to activate these."] = "需在“样式”页面中启用“使用 法术类型 -> 样式 分配”后才会生效。"
+L["Enable \"Use school -> style assignments\" to activate these."] = "需启用“使用 法术类型 -> 样式 分配”后才会生效。"
 L["School -> Style"] = "法术类型 -> 样式"
 L["School -> Profession Style"] = "法术类型 -> 专业技能样式"
 L["Clear All Assignments"] = "清除所有分配"
@@ -147,7 +146,6 @@ L["Void"] = "虚空"
 
 -- ---- Spells tab --------------------------------------------
 L["Per-Spell Style Override"] = "按法术指定样式"
-L["Force a specific style for any spell by ID."] = "通过法术 ID 为任意法术指定样式。"
 L["Recent Casts"] = "最近施法"
 L["Click a row to load that spell into the fields below."] = "点击一行即可将该法术填入下方。"
 L["No spells cast yet."] = "尚未施放任何法术。"
@@ -194,24 +192,15 @@ L["Example:"] = "示例："
 -- ---- AddOn Options panel -----------------------------------
 L["Commands"] = "命令"
 
--- ---- Buttons on the pages ---------------------------------
-L["Add / Update"] = "添加 / 更新"
-L["Clear"] = "清空"
-L["Remove"] = "移除"
-
 -- ---- Profiles page ---------------------------------------
 L["Profiles"] = "配置文件"
 L["Profiles are shared by all your characters. Each character remembers the profile it uses."] = "配置文件由你的所有角色共享。每个角色会记住自己使用的配置文件。"
 L["Profile"] = "配置文件"
 L["The profile this character uses."] = "此角色使用的配置文件。"
-L["New Profile"] = "新建配置文件"
 L["New"] = "新建"
-L["Creates a copy of the current profile and switches to it."] = "创建当前配置文件的副本并切换到它。"
 L["Name of the new profile (copy of the current one):"] = "新配置文件的名称（当前配置文件的副本）："
 L["Delete"] = "删除"
 L["Delete the profile \"%s\"?"] = "删除配置文件“%s”？"
-L["Reset Profile"] = "重置配置文件"
-L["Sets every setting of the current profile back to its default."] = "将当前配置文件的每项设置恢复为默认值。"
 L["Reset the profile \"%s\" to the default settings?"] = "将配置文件“%s”重置为默认设置？"
 L["Invalid profile name"] = "无效的配置文件名称"
 L["Profile already exists"] = "配置文件已存在"

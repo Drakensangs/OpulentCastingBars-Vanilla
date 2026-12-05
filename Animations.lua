@@ -118,8 +118,10 @@ local _pushbackFlash = false
 local _pushbackTimer = 0
 local _pushbackFill  = nil  -- fill texture(s) currently tinted by the flash
 local _pushbackFill2 = nil
+local _pushbackFX = nil     -- overlay module tinted by the current pushback
 
 local _flashFX = nil        -- FX module whose SetFlash was last driven
+local _overlayFlashFX = nil -- additional fill artwork lit by the shared flash
 local _flashOnBG = false    -- current flash lights the background (bar ended empty)
 local _flashPartial = false -- current flash covers only the revealed fill (cancel)
 
@@ -200,8 +202,12 @@ local function SetFlash(col, alpha)
         Glow(bar.texFlashBGGlow, col, alpha * FLASH_BG_GLOW_MIX)
         return
     end
+    local fx = SCB.FX and SCB.FX[bar.currentSchoolKey]
+    if fx and fx.SetFillOverlayFlash then
+        _overlayFlashFX = fx
+        fx.SetFillOverlayFlash(alpha, col)
+    end
     if school.fillMask then
-        local fx = SCB.FX and SCB.FX[bar.currentSchoolKey]
         if fx and fx.SetFlash then
             _flashFX = fx
             fx.SetFlash(alpha, col, _flashPartial)
@@ -223,6 +229,8 @@ local function ClearFlash()
     end
     if _flashFX and _flashFX.SetFlash then _flashFX.SetFlash(0, WHITE) end
     _flashFX = nil
+    if _overlayFlashFX then _overlayFlashFX.SetFillOverlayFlash(0, WHITE) end
+    _overlayFlashFX = nil
 end
 
 local function PrepareFlash(partial)
@@ -255,10 +263,13 @@ fadeFrame:SetScript("OnUpdate", function(self_frame, dt)
             _pushbackFlash = false
             Tint(_pushbackFill, WHITE, 1) ; Tint(_pushbackFill2, WHITE, 1)
             _pushbackFill, _pushbackFill2 = nil, nil
+            if _pushbackFX then _pushbackFX.TintFillOverlay(WHITE, 1) end
+            _pushbackFX = nil
         else
             local intensity = math.sin(t * math.pi)
             Tint(_pushbackFill,  PUSHBACK_FLASH_COLOR, intensity)
             Tint(_pushbackFill2, PUSHBACK_FLASH_COLOR, intensity)
+            if _pushbackFX then _pushbackFX.TintFillOverlay(PUSHBACK_FLASH_COLOR, intensity) end
         end
     end
 
@@ -335,10 +346,14 @@ local function CancelFade()
     if SCB.Bar and SCB.Bar.bgUnderlayHost then SCB.Bar.bgUnderlayHost:SetAlpha(1) end
     Tint(_pushbackFill, WHITE, 1) ; Tint(_pushbackFill2, WHITE, 1)
     _pushbackFill, _pushbackFill2 = nil, nil
+    if _pushbackFX then _pushbackFX.TintFillOverlay(WHITE, 1) end
+    _pushbackFX = nil
     _pushbackFlash = false
     -- Also clear any tint left on the current fill(s).
     local fill, fill2 = VisibleFills()
     Tint(fill, WHITE, 1) ; Tint(fill2, WHITE, 1)
+    local fx = SCB.Bar and SCB.FX and SCB.FX[SCB.Bar.currentSchoolKey]
+    if fx and fx.TintFillOverlay then fx.TintFillOverlay(WHITE, 1) end
     ClearFlash()
     _flashOnBG  = false
     _flashPartial = false
@@ -359,6 +374,7 @@ end
 -- Called once from SCB.Bar:Create() so no stale state ever targets the
 -- freshly created textures.
 function SCB.Animations:Reset()
+    CancelFade()
     _fadeActive    = false
     _fadeDone      = nil
     _fadeTarget    = nil
@@ -503,6 +519,9 @@ end
 -- Red flash on the visible fill.
 function SCB.Animations:PlayPushback()
     Tint(_pushbackFill, WHITE, 1) ; Tint(_pushbackFill2, WHITE, 1)
+    if _pushbackFX then _pushbackFX.TintFillOverlay(WHITE, 1) end
+    local fx = SCB.Bar and SCB.FX and SCB.FX[SCB.Bar.currentSchoolKey]
+    _pushbackFX = (fx and fx.TintFillOverlay) and fx or nil
     _pushbackFill, _pushbackFill2 = VisibleFills()
     _pushbackTimer = 0
     _pushbackFlash = true

@@ -68,7 +68,6 @@ L["Use school -> style assignments"] = "Use school -> style assignments"
 L["Default / Fixed Style"] = "Default / Fixed Style"
 L["Used when detection is off, or for unknown schools."] = "Used when detection is off, or for unknown schools."
 L["Preview Any Style"] = "Preview Any Style"
-L["Pick a style to preview it."] = "Pick a style to preview it."
 
 -- ---- Text tab ----------------------------------------------
 L["Font"] = "Font"
@@ -91,7 +90,7 @@ L["Name & timer color"] = "Name & timer color"
 L["Preview Text"] = "Preview Text"
 
 -- ---- Schools tab -------------------------------------------
-L["Enable \"Use school -> style assignments\" on the Style page to activate these."] = "Enable \"Use school -> style assignments\" on the Style page to activate these."
+L["Enable \"Use school -> style assignments\" to activate these."] = "Enable \"Use school -> style assignments\" to activate these."
 L["School -> Style"] = "School -> Style"
 L["School -> Profession Style"] = "School -> Profession Style"
 L["Clear All Assignments"] = "Clear All Assignments"
@@ -159,7 +158,6 @@ L["Void"] = "Void"
 
 -- ---- Spells tab --------------------------------------------
 L["Per-Spell Style Override"] = "Per-Spell Style Override"
-L["Force a specific style for any spell by ID."] = "Force a specific style for any spell by ID."
 L["Recent Casts"] = "Recent Casts"
 L["Click a row to load that spell into the fields below."] = "Click a row to load that spell into the fields below."
 L["No spells cast yet."] = "No spells cast yet."
@@ -206,24 +204,15 @@ L["Example:"] = "Example:"
 -- ---- AddOn Options panel -----------------------------------
 L["Commands"] = "Commands"
 
--- ---- Buttons on the pages ---------------------------------
-L["Add / Update"] = "Add / Update"
-L["Clear"] = "Clear"
-L["Remove"] = "Remove"
-
 -- ---- Profiles page ---------------------------------------
 L["Profiles"] = "Profiles"
 L["Profiles are shared by all your characters. Each character remembers the profile it uses."] = "Profiles are shared by all your characters. Each character remembers the profile it uses."
 L["Profile"] = "Profile"
 L["The profile this character uses."] = "The profile this character uses."
-L["New Profile"] = "New Profile"
 L["New"] = "New"
-L["Creates a copy of the current profile and switches to it."] = "Creates a copy of the current profile and switches to it."
 L["Name of the new profile (copy of the current one):"] = "Name of the new profile (copy of the current one):"
 L["Delete"] = "Delete"
 L["Delete the profile \"%s\"?"] = "Delete the profile \"%s\"?"
-L["Reset Profile"] = "Reset Profile"
-L["Sets every setting of the current profile back to its default."] = "Sets every setting of the current profile back to its default."
 L["Reset the profile \"%s\" to the default settings?"] = "Reset the profile \"%s\" to the default settings?"
 L["Invalid profile name"] = "Invalid profile name"
 L["Profile already exists"] = "Profile already exists"

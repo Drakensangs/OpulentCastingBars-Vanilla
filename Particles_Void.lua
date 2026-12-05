@@ -190,8 +190,8 @@ local function ForEachFillVortex(fn)
 end
 
 -- Create fill vortex tex.
-local function NewFillVortexTex(host, anchor, mask, size)
-    local t = host:CreateTexture(nil, S.VORTEX_FILL_LAYER)
+local function NewFillVortexTex(host, anchor, mask, size, sub)
+    local t = host:CreateTexture(nil, S.VORTEX_FILL_LAYER, nil, sub)
     t:SetBlendMode("BLEND")
     t:SetTexture(S.VORTEX_TEX)
     SetTexSize(t, size, size)
@@ -228,7 +228,11 @@ local function InitVortexFill(bar)
         mask:SetWidth(1) ; mask:SetHeight(1)
         local t1 = NewFillVortexTex(host, S.vfAnchor, mask, size)
         local t2 = NewFillVortexTex(host, S.vfAnchor, mask, size)
-        S.vfLayers[#S.vfLayers+1] = { host = host, mask = mask, t1 = t1, t2 = t2 }
+        -- Additive copies follow the fill flash above the rotating artwork.
+        local f1 = NewFillVortexTex(host, S.vfAnchor, mask, size, 7)
+        local f2 = NewFillVortexTex(host, S.vfAnchor, mask, size, 7)
+        f1:SetBlendMode("ADD") ; f2:SetBlendMode("ADD")
+        S.vfLayers[#S.vfLayers+1] = { host = host, mask = mask, t1 = t1, t2 = t2, f1 = f1, f2 = f2 }
     end
 end
 
@@ -270,6 +274,42 @@ local function UpdateVortexFill(dt, globalFade)
     for _, L in ipairs(S.vfLayers) do
         SetTexRot(L.t1, S.vortexFillAngle)  ; L.t1:SetAlpha(0.85 * g) ; L.t1:Show()
         SetTexRot(L.t2, S.vortexFill2Angle) ; L.t2:SetAlpha(0.55 * g) ; L.t2:Show()
+        SetTexRot(L.f1, S.vortexFillAngle)
+        SetTexRot(L.f2, S.vortexFill2Angle)
+    end
+end
+
+-- Flash the fill vortices along with the fill (alpha 0 hides the flash).
+S.VORTEX_FLASH_WHITE_MIX = 0.30
+function FX.SetFillOverlayFlash(alpha, col)
+    alpha = alpha or 0
+    col = col or { 1, 1, 1 }
+    local m = S.VORTEX_FLASH_WHITE_MIX
+    local r = col[1] + (1 - col[1]) * m
+    local g = col[2] + (1 - col[2]) * m
+    local b = col[3] + (1 - col[3]) * m
+    for _, L in ipairs(S.vfLayers) do
+        for i = 1, 2 do
+            local t = (i == 1) and L.f1 or L.f2
+            if alpha <= 0 then
+                t:SetAlpha(0) ; t:Hide()
+            else
+                t:SetVertexColor(r, g, b)
+                t:SetAlpha(alpha * (i == 1 and 0.85 or 0.55))
+                t:Show()
+            end
+        end
+    end
+end
+
+-- Tint the fill vortices with the pushback flash, like the fill itself.
+function FX.TintFillOverlay(col, intensity)
+    local r = 1 - (1 - col[1]) * intensity
+    local g = 1 - (1 - col[2]) * intensity
+    local b = 1 - (1 - col[3]) * intensity
+    for _, L in ipairs(S.vfLayers) do
+        L.t1:SetVertexColor(r, g, b)
+        L.t2:SetVertexColor(r, g, b)
     end
 end
 
@@ -283,14 +323,15 @@ local function RebindFillVortex()
             edge:SetTexture(nil)
             edge:SetTexture(SCB.REVEAL_MASK_EDGE)
         end
-        for _, t in ipairs({ L.t1, L.t2 }) do
+        for i, t in ipairs({ L.t1, L.t2, L.f1, L.f2 }) do
             if t.RemoveMaskTexture then
                 t:RemoveMaskTexture(L.mask)
                 if edge then t:RemoveMaskTexture(edge) end
             end
             t:SetTexture(nil)
             t:SetTexture(S.VORTEX_TEX)
-            t:SetBlendMode("BLEND")
+            t:SetBlendMode(i > 2 and "ADD" or "BLEND")
+            t:SetVertexColor(1, 1, 1)
             SetTexSize(t, S.VORTEX_FILL_SIZE, S.VORTEX_FILL_SIZE)
             SCB.AttachMask(t, L.mask)
         end
@@ -301,6 +342,7 @@ end
 -- Hide vortex fill.
 local function HideVortexFill()
     ForEachFillVortex(function(t) t:SetAlpha(0) ; t:Hide() end)
+    FX.SetFillOverlayFlash(0)
 end
 
 -- Orbiting stone textures.
@@ -683,6 +725,7 @@ function FX.Start(duration)
     LayoutVortex()
     if S.texVortex      then S.texVortex:Show()      end
     RebindFillVortex()
+    FX.SetFillOverlayFlash(0)
     ForEachFillVortex(function(t) t:Show() end)
     if S.texLight       then S.texLight:Show()       end
 end

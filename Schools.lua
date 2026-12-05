@@ -847,57 +847,66 @@ SCB.Schools.spellTable = {
     -- =====================================================
 
     -- Pet abilities
-    [2641] = "aim", -- Dismiss Pet
-    [982]  = "aim", -- Revive Pet - nature
-    [1515] = "aim", -- Tame Beast - nature
+    [2641]	= "aim", -- Dismiss Pet
+    [982]	= "aim", -- Revive Pet
+    [1515]	= "aim", -- Tame Beast
+
+	-- Mend Pet
+	[136]	= "aim", -- rank 1
+	[3111]	= "aim", -- rank 2
+	[3661]	= "aim", -- rank 3
+	[3662]	= "aim", -- rank 4
+	[13542]	= "aim", -- rank 5
+	[13543]	= "aim", -- rank 6
+	[13544]	= "aim", -- rank 7
 
     -- Vision abilities
-    [6197] = "aim", -- Eagle Eye - arcane
-    [1002] = "aim", -- Eyes of the Beast - nature
+    [6197]	= "aim", -- Eagle Eye
+    [1002]	= "aim", -- Eyes of the Beast
 
     -- Scare Beast
-    [1513]  = "aim", -- rank 1 - nature
-    [14326] = "aim", -- rank 2 - nature
-    [14327] = "aim", -- rank 3 - nature
+    [1513]	= "aim", -- rank 1
+    [14326]	= "aim", -- rank 2
+    [14327]	= "aim", -- rank 3
 
     -- Volley
-    [1510]  = "aim", -- rank 1 - arcane
-    [14294] = "aim", -- rank 2 - arcane
-    [14295] = "aim", -- rank 3 - arcane
+    [1510]	= "aim", -- rank 1
+    [14294]	= "aim", -- rank 2
+    [14295]	= "aim", -- rank 3
 	
 	-- Aimed Shot
-	[19434] = "aim", -- rank 1
-	[20900] = "aim", -- rank 2
-	[20901] = "aim", -- rank 3
-	[20902] = "aim", -- rank 4
-	[20903] = "aim", -- rank 5
-	[20904] = "aim", -- rank 6
+	[19434]	= "aim", -- rank 1
+	[20900]	= "aim", -- rank 2
+	[20901]	= "aim", -- rank 3
+	[20902]	= "aim", -- rank 4
+	[20903]	= "aim", -- rank 5
+	[20904]	= "aim", -- rank 6
 
     -- =====================================================
     --  SHAMAN
     -- =====================================================
 
     -- Lightning Bolt
-    [403]   = "thunder", -- rank 1
-    [529]   = "thunder", -- rank 2
-    [548]   = "thunder", -- rank 3
-    [915]   = "thunder", -- rank 4
-    [943]   = "thunder", -- rank 5
-    [6041]  = "thunder", -- rank 6
-    [10391] = "thunder", -- rank 7
-    [10392] = "thunder", -- rank 8
-    [15207] = "thunder", -- rank 9
-    [15208] = "thunder", -- rank 10
+    [403]	= "thunder", -- rank 1
+    [529]	= "thunder", -- rank 2
+    [548]	= "thunder", -- rank 3
+    [915]	= "thunder", -- rank 4
+    [943]	= "thunder", -- rank 5
+    [6041]	= "thunder", -- rank 6
+    [10391]	= "thunder", -- rank 7
+    [10392]	= "thunder", -- rank 8
+    [15207]	= "thunder", -- rank 9
+    [15208]	= "thunder", -- rank 10
 
     -- Chain Lightning
-    [421]   = "thunder", -- rank 1
-    [930]   = "thunder", -- rank 2
-    [2860]  = "thunder", -- rank 3
-    [10605] = "thunder", -- rank 4
+    [421]	= "thunder", -- rank 1
+    [930]	= "thunder", -- rank 2
+    [2860]	= "thunder", -- rank 3
+    [10605]	= "thunder", -- rank 4
 
-	[2645] = "nature", -- Ghost Wolf
-	[6196] = "nature", -- Far Sight
-	[556]  = "nature", -- Astral Recall
+	[2645]	= "nature", -- Ghost Wolf
+	[6196]	= "nature", -- Far Sight
+	[556]	= "nature", -- Astral Recall
 
 	-- =====================================================
 	--  FISHING
@@ -906,7 +915,7 @@ SCB.Schools.spellTable = {
 	[7620]	= "fishing", -- Apprentice
 	[7731]	= "fishing", -- Journeyman
 	[7732]	= "fishing", -- Expert
-	[18248] = "fishing", -- Artisan
+	[18248]	= "fishing", -- Artisan
 
 	-- =====================================================
 	--  MINING
@@ -915,7 +924,7 @@ SCB.Schools.spellTable = {
 	[2575]	= "mining", -- Apprentice
 	[2576]	= "mining", -- Journeyman
 	[3564]	= "mining", -- Expert
-	[10248] = "mining", -- Artisan
+	[10248]	= "mining", -- Artisan
 
 	-- =====================================================
 	--  SKINNING
@@ -924,7 +933,7 @@ SCB.Schools.spellTable = {
 	[8613]	= "skinning", -- Apprentice
 	[8617]	= "skinning", -- Journeyman
 	[8618]	= "skinning", -- Expert
-	[10768] = "skinning", -- Artisan
+	[10768]	= "skinning", -- Artisan
 
 	-- =====================================================
 	--  HERBALISM
@@ -942,16 +951,16 @@ SCB.Schools.spellTable = {
 	-- =====================================================
 	--  Engineering grenades
 	-- =====================================================
-	[4054] 	= "gears", -- Rough Dynamite
-	[4061] 	= "gears", -- Coarse Dynamite
-	[4062] 	= "gears", -- Heavy Dynamite
-	[4064] 	= "gears", -- Rough Copper Bomb
-	[4065] 	= "gears", -- Large Copper Bomb
-	[4066] 	= "gears", -- Small Bronze Bomb
-	[4067] 	= "gears", -- Big Bronze Bomb
-	[4068] 	= "gears", -- Iron Grenade
-	[4069] 	= "gears", -- Big Iron Bomb
-	[8331] 	= "gears", -- Ez-Thro Dynamite
+	[4054]	= "gears", -- Rough Dynamite
+	[4061]	= "gears", -- Coarse Dynamite
+	[4062]	= "gears", -- Heavy Dynamite
+	[4064]	= "gears", -- Rough Copper Bomb
+	[4065]	= "gears", -- Large Copper Bomb
+	[4066]	= "gears", -- Small Bronze Bomb
+	[4067]	= "gears", -- Big Bronze Bomb
+	[4068]	= "gears", -- Iron Grenade
+	[4069]	= "gears", -- Big Iron Bomb
+	[8331]	= "gears", -- Ez-Thro Dynamite
 	[12419]	= "gears", -- Solid Dynamite
 	[12421]	= "gears", -- Mithril Frag Bomb
 	[12543]	= "gears", -- Hi-Explossive Bomb

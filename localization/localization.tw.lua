@@ -56,7 +56,6 @@ L["Use school -> style assignments"] = "使用 法術類型 -> 樣式 指派"
 L["Default / Fixed Style"] = "預設 / 固定樣式"
 L["Used when detection is off, or for unknown schools."] = "在關閉偵測或遇到未知法術類型時使用。"
 L["Preview Any Style"] = "預覽任意樣式"
-L["Pick a style to preview it."] = "選擇一個樣式即可預覽。"
 
 -- ---- Text tab ----------------------------------------------
 L["Font"] = "字型"
@@ -79,7 +78,7 @@ L["Name & timer color"] = "名稱與計時顏色"
 L["Preview Text"] = "預覽文字"
 
 -- ---- Schools tab -------------------------------------------
-L["Enable \"Use school -> style assignments\" on the Style page to activate these."] = "需在「樣式」頁面中啟用「使用 法術類型 -> 樣式 指派」後才會生效。"
+L["Enable \"Use school -> style assignments\" to activate these."] = "需啟用「使用 法術類型 -> 樣式 指派」後才會生效。"
 L["School -> Style"] = "法術類型 -> 樣式"
 L["School -> Profession Style"] = "法術類型 -> 專業技能樣式"
 L["Clear All Assignments"] = "清除所有指派"
@@ -147,7 +146,6 @@ L["Void"] = "虛空"
 
 -- ---- Spells tab --------------------------------------------
 L["Per-Spell Style Override"] = "依法術指定樣式"
-L["Force a specific style for any spell by ID."] = "透過法術 ID 為任意法術指定樣式。"
 L["Recent Casts"] = "最近施法"
 L["Click a row to load that spell into the fields below."] = "點擊一列即可將該法術填入下方。"
 L["No spells cast yet."] = "尚未施放任何法術。"
@@ -194,24 +192,15 @@ L["Example:"] = "範例："
 -- ---- AddOn Options panel -----------------------------------
 L["Commands"] = "指令"
 
--- ---- Buttons on the pages ---------------------------------
-L["Add / Update"] = "新增 / 更新"
-L["Clear"] = "清空"
-L["Remove"] = "移除"
-
 -- ---- Profiles page ---------------------------------------
 L["Profiles"] = "設定檔"
 L["Profiles are shared by all your characters. Each character remembers the profile it uses."] = "設定檔由你的所有角色共用。每個角色會記住自己使用的設定檔。"
 L["Profile"] = "設定檔"
 L["The profile this character uses."] = "此角色使用的設定檔。"
-L["New Profile"] = "新增設定檔"
 L["New"] = "新增"
-L["Creates a copy of the current profile and switches to it."] = "建立目前設定檔的副本並切換至該副本。"
 L["Name of the new profile (copy of the current one):"] = "新設定檔的名稱（目前設定檔的副本）："
 L["Delete"] = "刪除"
 L["Delete the profile \"%s\"?"] = "刪除設定檔「%s」？"
-L["Reset Profile"] = "重設設定檔"
-L["Sets every setting of the current profile back to its default."] = "將目前設定檔的每項設定恢復為預設值。"
 L["Reset the profile \"%s\" to the default settings?"] = "將設定檔「%s」重設為預設設定？"
 L["Invalid profile name"] = "無效的設定檔名稱"
 L["Profile already exists"] = "設定檔已存在"

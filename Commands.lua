@@ -55,7 +55,7 @@ function SCB.Commands:Handle(msg)
 
         duration = math.max(0.5, math.min(duration, 60))
 
-        local displayName = SCB.Schools:Get(school).name
+        local displayName = SCB.Options.StyleLabel(school)
         print(PREFIX .. string.format(L["Testing %s for %.1f s."],
             "|cffffff00" .. displayName .. "|r", duration))
 

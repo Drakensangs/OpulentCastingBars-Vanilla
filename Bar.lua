@@ -735,6 +735,7 @@ function SCB.Bar:ResetSable()
     self._sabreLayoutH = nil
     self._sabreLayoutY = nil
     self:LayoutSable(0, true)
+    if self.sableFrame then self.sableFrame:SetScript("OnUpdate", nil) end
     if self.texSabre then
         self.texSabre:SetAlpha(0)
         self.texSabre:Hide()
@@ -744,6 +745,26 @@ function SCB.Bar:ResetSable()
     end
 end
 
+local SABLE_FADE_TIME = 0.12
+
+-- Quickly fade the sand out on its own (the bar's fade-out follows).
+function SCB.Bar:FadeOutSable()
+    local frame, tex = self.sableFrame, self.texSabre
+    if not (self._sabreActive and frame and tex) then return end
+    local startAlpha = tex:GetAlpha() or 1
+    local elapsed = 0
+    frame:SetScript("OnUpdate", function(f, dt)
+        elapsed = elapsed + (dt or 0)
+        local t = elapsed / SABLE_FADE_TIME
+        if t >= 1 then
+            tex:SetAlpha(0)
+            f:SetScript("OnUpdate", nil)
+        else
+            tex:SetAlpha(startAlpha * (1 - t))
+        end
+    end)
+end
+
 function SCB.Bar:StartSable()
     local school = self.currentSchool
     if not (school and school.sable and self.sableFrame and self.texSabre) then
@@ -751,6 +772,7 @@ function SCB.Bar:StartSable()
         return
     end
 
+    self.sableFrame:SetScript("OnUpdate", nil)
     self.texSabre:SetTexture(school.sable)
     self:LayoutSable(0, true)
     self.sableFrame:Show()
@@ -1442,6 +1464,8 @@ function SCB.Bar:StopCast(success)
 
     self.isActive = false
     self.isFading = true
+
+    self:FadeOutSable()
 
     if self._sabreActive then
         self:FreezeSableAtProgress(self:GetSableProgress())

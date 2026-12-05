@@ -98,6 +98,12 @@ local function UpdateFrame(dt)
     end
 end
 
+-- Leaves flow with the fill: rightward while filling, leftward while a
+-- channel (or reverse-fill style) empties the bar from right to left.
+local function FlowDir()
+    return (SCB.Bar and SCB.Bar.fillEmptying) and -1 or 1
+end
+
 -- Launch a rotating leaf across the bar with randomized wave motion.
 local function SpawnLeaf(barLX, barRX, barCY, barH)
     for _, lf in ipairs(S.leaves) do
@@ -110,8 +116,10 @@ local function SpawnLeaf(barLX, barRX, barCY, barH)
             local rotSpeed = rand(S.LEAF_ROT_MIN, S.LEAF_ROT_MAX)
                              * (math.random(2) == 1 and 1 or -1)
             local startY   = barCY + rand(-barH * 0.2, barH * 0.2)
+            local dir    = FlowDir()
             lf.active    = true
-            lf.x         = barLX - size
+            lf.dir       = dir
+            lf.x         = dir > 0 and (barLX - size) or (barRX + size)
             lf.y         = startY
             lf.baseY     = startY
             lf.vx        = speed
@@ -124,7 +132,7 @@ local function SpawnLeaf(barLX, barRX, barCY, barH)
             lf.life      = 0
             lf.maxAlpha  = rand(S.LEAF_ALPHA_MIN, S.LEAF_ALPHA_MAX)
             lf.size      = size
-            lf.deadX     = barRX + size * 2
+            lf.deadX     = dir > 0 and (barRX + size * 2) or (barLX - size * 2)
             lf.tex:SetSize(size, size)
             lf.tex:SetAlpha(0)
             lf.tex:ClearAllPoints()
@@ -138,21 +146,23 @@ end
 local function UpdateLeaf(lf, dt, globalFade)
     if not lf.active then return end
     lf.life = lf.life + dt
-    lf.x    = lf.x + lf.vx * dt
+    local dir = lf.dir or 1
+    lf.x    = lf.x + lf.vx * dt * dir
     lf.y    = lf.baseY
               + math.sin(lf.life * lf.waveFreq + lf.wavePhase) * lf.waveAmp
               + lf.vy * lf.life
     lf.rot  = lf.rot + lf.rotSpeed * dt
     local fadeIn = math.min(lf.life / 0.5, 1)
     local alpha
-    if lf.x > lf.deadX - 40 then
-        local t = math.max(0, 1 - (lf.deadX - lf.x) / 40)
+    local distEnd = (lf.deadX - lf.x) * dir
+    if distEnd < 40 then
+        local t = math.max(0, 1 - distEnd / 40)
         alpha = lf.maxAlpha * fadeIn * (1 - t)
     else
         alpha = lf.maxAlpha * fadeIn
     end
     alpha = alpha * (globalFade or 1)
-    if lf.x >= lf.deadX then
+    if distEnd <= 0 then
         lf.active = false ; lf.tex:SetAlpha(0) ; return
     end
     lf.tex:SetAlpha(alpha)
@@ -255,7 +265,7 @@ function FX.Init(container, bar)
         if nLeafs > 0 then tex:SetTexture(leafTexs[((i-1) % nLeafs) + 1]) end
         tex:SetBlendMode("BLEND") ; tex:SetAlpha(0)
         S.leaves[i] = { tex=tex, active=false, x=0, y=0, baseY=0,
-                      vx=0, vy=0, waveAmp=0, waveFreq=0, wavePhase=0,
+                      vx=0, vy=0, dir=1, waveAmp=0, waveFreq=0, wavePhase=0,
                       rot=0, rotSpeed=0, life=0, maxAlpha=0, size=0, deadX=0 }
     end
 

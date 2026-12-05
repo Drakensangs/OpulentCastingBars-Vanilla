@@ -548,7 +548,7 @@ function FX.Update(dt, progress, frontX, cy, barW, barH, fillLX, fillW)
 
 -- Spawn fill-front particles.
     for _, p in ipairs(S.parts) do UpdateParticle(p, dt) end
-    if progress < S.PART_STOP_AT then
+    if SCB.Particles.emitProgress < S.PART_STOP_AT then
         S.spawnAcc = S.spawnAcc + dt
         if S.spawnAcc >= S.PART_SPAWN_RATE then
             S.spawnAcc = 0

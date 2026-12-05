@@ -227,36 +227,123 @@ function OCBSettingsButtonControlMixin:OnLoad()
     self.Button:SetHeight(22)
     Mixin(self.Button, DefaultTooltipMixin)
     DefaultTooltipMixin.OnLoad(self.Button)
+    self:SetScript("OnSizeChanged", function() self:LayoutSoloButtons() end)
 end
 
--- Rows without a label (data.noLabel) show a separate button in the
--- label's place, with no tooltip. The normal button is left untouched,
--- so pooled rows keep their layout.
+-- Optional equal-width columns for the style preview grid. The style page
+-- supplies one width measured from its longest label, so the grid never uses
+-- the template's narrow default width or squeezes text into tiny buttons.
+function OCBSettingsButtonControlMixin:LayoutSoloButtons()
+    local data = self.data
+    if not data or not data.noLabel or not data.columns then return end
+    local width = data.buttonWidth
+    if not width then
+        width = math.max(70, (self:GetWidth() - 30 - 20 * (data.columns - 1)) / data.columns)
+    end
+    for _, button in ipairs(self.SoloButtons or {}) do
+        button:SetWidth(width)
+    end
+end
+
+-- Rows without a label (data.noLabel) show one or more separate buttons in
+-- the label's place, with no highlight scripts or tooltips. The normal button
+-- is left untouched, so pooled rows keep their layout.
 function OCBSettingsButtonControlMixin:Init(initializer)
     SettingsButtonControlMixin.Init(self, initializer)
     local data = initializer:GetData()
+    self.SoloButtons = self.SoloButtons or {}
     if data.noLabel then
-        if not self.SoloButton then
-            local b = CreateFrame("Button", nil, self, "UIMenuButtonStretchTemplate")
-            b:SetHeight(22)
-            b:SetPoint("LEFT", self, "LEFT", 37, 0)
-            self.SoloButton = b
+        local buttons = data.buttons or {
+            { text = data.buttonText, onClick = data.buttonClick },
+        }
+        local previous
+        local gap = data.columns and 20 or 6
+        local left = data.columns and 10 or 37
+        for i, info in ipairs(buttons) do
+            local b = self.SoloButtons[i]
+            if not b then
+                b = CreateFrame("Button", nil, self, "UIMenuButtonStretchTemplate")
+                b:SetHeight(22)
+                self.SoloButtons[i] = b
+            end
+            if i == 1 then self.SoloButton = b end
+            b:ClearAllPoints()
+            if previous then
+                b:SetPoint("LEFT", previous, "RIGHT", gap, 0)
+            else
+                b:SetPoint("LEFT", self, "LEFT", left, 0)
+            end
+            b:SetText(info.text or "")
+            if not data.columns then FitButton(b, 70) end
+            b:SetScript("OnClick", function() if info.onClick then info.onClick() end end)
+            b:Show()
+            previous = b
         end
-        local b = self.SoloButton
-        b:SetText(data.buttonText or "")
-        FitButton(b, 70)
-        b:SetScript("OnClick", function() if data.buttonClick then data.buttonClick() end end)
-        b:Show()
+        for i = #buttons + 1, #self.SoloButtons do
+            self.SoloButtons[i]:SetScript("OnClick", nil)
+            self.SoloButtons[i]:Hide()
+        end
+        self:LayoutSoloButtons()
         self.Button:Hide()
         if self.Text then self.Text:Hide() end
     else
-        if self.SoloButton then
-            self.SoloButton:Hide()
-            self.SoloButton:SetScript("OnClick", nil)
+        for _, b in ipairs(self.SoloButtons) do
+            b:SetScript("OnClick", nil)
+            b:Hide()
         end
         self.Button:Show()
         if self.Text then self.Text:Show() end
     end
+    if data.checkbox then
+        local control = self.RankControl
+        if not control then
+            control = CreateFrame("Frame", nil, self, "SettingsCheckboxControlTemplate")
+            self.RankControl = control
+        end
+        local checkboxInit = data.checkbox
+        control.GetElementData = function() return checkboxInit end
+        control:Init(checkboxInit)
+        self.rankControlActive = true
+        control:ClearAllPoints()
+        if data.checkboxFirst then
+            control:SetPoint("LEFT", self, "LEFT", 37, 0)
+        else
+            control:SetPoint("LEFT", self.SoloButton, "RIGHT", 16, 0)
+        end
+        control:SetHeight(26)
+        control.Text:ClearAllPoints()
+        control.Text:SetPoint("LEFT", control, "LEFT", 0, 0)
+        local textWidth = math.ceil(control.Text:GetStringWidth())
+        control.Text:SetWidth(textWidth)
+        control.Text:SetJustifyH("LEFT")
+        control.Checkbox:ClearAllPoints()
+        control.Checkbox:SetPoint("LEFT", control.Text, "RIGHT", 5, 0)
+        control:SetWidth(textWidth + 5 + control.Checkbox:GetWidth())
+        if data.checkboxFirst then
+            self.SoloButton:ClearAllPoints()
+            self.SoloButton:SetPoint("LEFT", control, "RIGHT", 120, 0)
+        end
+        -- Keep the checkbox label's hover region away from the action button.
+        control.Tooltip:ClearAllPoints()
+        control.Tooltip:SetPoint("TOPLEFT", control, "TOPLEFT", 0, 0)
+        control.Tooltip:SetPoint("BOTTOMRIGHT", control.Text, "BOTTOMRIGHT", 0, 0)
+        control:Show()
+    elseif self.RankControl then
+        self.RankControl:Hide()
+    end
+end
+
+function OCBSettingsButtonControlMixin:Release()
+    if self.rankControlActive then
+        self.RankControl:Release()
+        self.RankControl:Hide()
+        self.rankControlActive = nil
+    end
+    for _, button in ipairs(self.SoloButtons or {}) do
+        button:SetScript("OnClick", nil)
+        button:Hide()
+    end
+    SettingsButtonControlMixin.Release(self)
 end
 
 -- ---- Dropdown + button ---------------------------------------
@@ -311,6 +398,32 @@ function OCBSettingsDropdownButtonControlMixin:Init(initializer)
     b:SetScript("OnClick", function()
         if data.buttonClick then data.buttonClick(self:GetSetting():GetValue()) end
     end)
+    -- data.extraButtons: more buttons after the first one, styled the
+    -- same way (no tooltip). Rows are pooled, so unused ones are hidden.
+    self.ExtraButtons = self.ExtraButtons or {}
+    local extras = data.extraButtons or {}
+    local prev = b
+    for i, eb in ipairs(extras) do
+        local x = self.ExtraButtons[i]
+        if not x then
+            x = CreateFrame("Button", nil, self, "UIMenuButtonStretchTemplate")
+            x:SetHeight(22)
+            self.ExtraButtons[i] = x
+        end
+        x:ClearAllPoints()
+        x:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        x:SetText(eb.text or "")
+        FitButton(x, 70)
+        x:SetScript("OnClick", function()
+            if eb.onClick then eb.onClick(self:GetSetting():GetValue()) end
+        end)
+        x:Show()
+        prev = x
+    end
+    for i = #extras + 1, #self.ExtraButtons do
+        self.ExtraButtons[i]:SetScript("OnClick", nil)
+        self.ExtraButtons[i]:Hide()
+    end
     if data.buttonTooltip then
         b:SetTooltipFunc(function() Settings.InitTooltip(data.buttonText, data.buttonTooltip) end)
     else
@@ -329,6 +442,10 @@ function OCBSettingsDropdownButtonControlMixin:UpdateActionButton(value)
         enabled = data.buttonEnabled(value) and true or false
     end
     SetEnabled(self.ActionButton, enabled)
+    if self.ExtraButtons then
+        local rowEnabled = self:IsEnabled()
+        for _, x in ipairs(self.ExtraButtons) do SetEnabled(x, rowEnabled) end
+    end
 end
 
 function OCBSettingsDropdownButtonControlMixin:EvaluateState()
@@ -344,6 +461,9 @@ end
 
 function OCBSettingsDropdownButtonControlMixin:Release()
     self.ActionButton:SetScript("OnClick", nil)
+    if self.ExtraButtons then
+        for _, x in ipairs(self.ExtraButtons) do x:SetScript("OnClick", nil); x:Hide() end
+    end
     SettingsDropdownControlMixin.Release(self)
 end
 
@@ -415,17 +535,27 @@ end
 -- data.cleanup(frame) for a row that styles its own text.
 OCBSettingsTextRowMixin = CreateFromMixins(SettingsListElementMixin)
 
+-- SetFontObject alone does not clear a FontString's local overrides.
+-- Restore them explicitly when a preview row is reused for ordinary text.
+local function ResetTextRowFont(value)
+    value:SetFontObject(GameFontHighlight)
+    local font, size, flags = GameFontHighlight:GetFont()
+    value:SetFont(font, size, flags or "")
+    value:SetTextColor(GameFontHighlight:GetTextColor())
+end
+
 function OCBSettingsTextRowMixin:Init(initializer)
     SettingsListElementMixin.Init(self, initializer)
     local text = self.data.text
     if type(text) == "function" then text = text() end
-    self.Value:SetFontObject(GameFontHighlight)   -- rows are pooled
+    ResetTextRowFont(self.Value)   -- rows are pooled
     self.Value:SetText(text or "")
     if self.data.setup then self.data.setup(self) end
 end
 
 function OCBSettingsTextRowMixin:Release()
     if self.data and self.data.cleanup then self.data.cleanup(self) end
+    ResetTextRowFont(self.Value)
     SettingsListElementMixin.Release(self)
 end
 
@@ -680,6 +810,7 @@ UI.fontPaths = {}
 -- button (optional): { text=, onClick=function(value), tooltip=, noLabel=,
 --   enabled=function(value) (false greys the button out) }
 --   noLabel: no label on the row, the dropdown takes its place.
+--   extra: { { text=, onClick=function(value) }, ... } more buttons after it.
 --   Without text, no button is shown (a dropdown with no label only).
 -- entryFont (optional): function(key) -> font file to draw that entry in.
 function Page:Dropdown(variable, label, tooltip, items, default, get, set, button, entryFont)
@@ -697,6 +828,7 @@ function Page:Dropdown(variable, label, tooltip, items, default, get, set, butto
         data.buttonText, data.buttonClick, data.buttonTooltip = button.text, button.onClick, button.tooltip
         data.buttonEnabled = button.enabled
         data.noLabel = button.noLabel
+        data.extraButtons = button.extra
         self:Add(init)
     else
         init = Settings.CreateDropdown(self.category, s, Options, tooltip)
@@ -817,6 +949,35 @@ function Page:Button(label, buttonText, onClick, tooltip)
     if label then init:AddSearchTags(label) end
     init:AddSearchTags(buttonText)
     return self:Add(init)
+end
+
+-- A horizontal row of label-free buttons, styled like the Profiles actions.
+-- buttons: { { text=, onClick= }, ... }; optional columns gives equal widths.
+-- buttonWidth keeps every row in a multi-row grid at the same measured width.
+function Page:ButtonRow(buttons, columns, buttonWidth)
+    -- ClassicAPI initializes the template's base Button before our label-free
+    -- buttons; it requires a string even though that base Button is hidden.
+    local data = { name = "", buttonText = "", noLabel = true, buttons = buttons,
+                   columns = columns, buttonWidth = buttonWidth }
+    local init = Settings.CreateElementInitializer("OCBSettingsButtonControlTemplate", data)
+    for _, button in ipairs(buttons) do init:AddSearchTags(button.text) end
+    return self:Add(init)
+end
+
+-- Label-free action with ClassicAPI's native label and checkbox. The optional
+-- checkboxFirst flag places the checkbox before the action instead.
+function Page:ButtonCheckbox(buttonText, onClick, checkbox, checkboxFirst)
+    local setting = Register(self, checkbox.variable, Settings.VarType.Boolean,
+        checkbox.label, checkbox.default, checkbox.get, checkbox.set)
+    local checkboxInit = Settings.CreateControlInitializer("SettingsCheckboxControlTemplate",
+        setting, nil, checkbox.tooltip)
+    local data = { name = "", buttonText = buttonText, buttonClick = onClick,
+        noLabel = true, checkbox = checkboxInit, checkboxFirst = checkboxFirst }
+    local init = Settings.CreateElementInitializer("OCBSettingsButtonControlTemplate", data)
+    init:AddSearchTags(buttonText)
+    init:AddSearchTags(checkbox.label)
+    self:Add(init)
+    return init, setting
 end
 
 function Page:SpellInput(label, tooltip, describe, onChanged)

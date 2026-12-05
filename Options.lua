@@ -209,6 +209,7 @@ local function StyleLabel(key)
     if label then return L[label] end
     return key or "?"
 end
+SCB.Options.StyleLabel = StyleLabel
 
 -- Every style as dropdown items, sorted by label.
 local function SortedStyleItems()
@@ -475,9 +476,7 @@ local function BuildStyle(page)
     local styleItems = SortedStyleItems()
 
     page:Section(L["School Detection"])
-    CheckKeyPair(page,
-        { "OCB_DETECT", L["Auto-detect spell school"], "useSchoolDetection" },
-        { "OCB_ASSIGNMENTS", L["Use school -> style assignments"], "useThemeAssignments", ReapplyBlizzardHide })
+    CheckKey(page, "OCB_DETECT", L["Auto-detect spell school"], "useSchoolDetection")
 
     page:Section(L["Default / Fixed Style"])
     DropdownKey(page, "OCB_DEFAULT_STYLE", L["Style"], styleItems, "defaultSchool", "neutral", nil,
@@ -485,16 +484,33 @@ local function BuildStyle(page)
         { text = L["Preview"],
           onClick = function(v) PreviewSchool(v) end, noLabel = true })
 
-    -- Not a setting: picking a style previews it.
+    -- Preview actions only: these do not change the saved default style.
     page:Section(L["Preview Any Style"])
-    local default, get, set = SessionValue(Cfg("defaultSchool") or "neutral")
-    page:Dropdown("OCB_PREVIEW_STYLE", L["Style"], L["Pick a style to preview it."], styleItems,
-        default, get,
-        function(v)
-            set(v)
-            if not SettingDefaults() then PreviewSchool(v) end
-        end,
-        { text = L["Preview"], onClick = function(v) PreviewSchool(v) end, noLabel = true })
+
+    -- Every preview button uses the width needed by the longest style name.
+    -- Measure with the same black menu-button template used by the real grid.
+    local measure = CreateFrame("Button", nil, nil, "UIMenuButtonStretchTemplate")
+    local buttonWidth = 132
+    for _, item in ipairs(styleItems) do
+        measure:SetText(item.label)
+        local fontString = measure:GetFontString()
+        if fontString then
+            buttonWidth = math.max(buttonWidth, math.ceil(fontString:GetStringWidth()) + 40)
+        end
+    end
+    measure:Hide()
+
+    local buttons = {}
+    for _, item in ipairs(styleItems) do
+        local style = item.key
+        buttons[#buttons + 1] = { text = item.label,
+            onClick = function() PreviewSchool(style) end }
+        if #buttons == 4 then
+            page:ButtonRow(buttons, 4, buttonWidth)
+            buttons = {}
+        end
+    end
+    if #buttons > 0 then page:ButtonRow(buttons, 4, buttonWidth) end
 end
 
 -- ============================================================
@@ -548,7 +564,14 @@ local function BuildText(page)
         fs:SetFontObject(GameFontHighlight)
         pcall(fs.SetFont, fs, FontPath(Cfg("fontFace") or "Friz Quadrata TT"), 15,
             Cfg("textOutline") and "OUTLINE" or "")
-        fs:SetText((GetSpellInfo(133) or "Fireball") .. "   1.5")
+        local gap = Cfg("textCentered") and "   " or "            "
+        fs:SetText((GetSpellInfo(133) or "Fireball") .. gap .. "1.5")
+        local col = Cfg("textCustomColor")
+        if Cfg("textNameColor") == "custom" and col and col.r then
+            fs:SetTextColor(col.r, col.g, col.b)
+        else
+            fs:SetTextColor(1, 1, 1)
+        end
     end
     page.Refresh = UpdateSample
 
@@ -561,7 +584,7 @@ local function BuildText(page)
 
     CheckKeyPair(page,
         { "OCB_OUTLINE", L["Text outline"], "textOutline", function() ApplyText(); UpdateSample() end },
-        { "OCB_CENTERED", L["Center both name and timer"], "textCentered", ApplyText })
+        { "OCB_CENTERED", L["Center both name and timer"], "textCentered", function() ApplyText(); UpdateSample() end })
 
     local alignItems = {
         {key="LEFT",   label=L["Left"]},
@@ -586,7 +609,8 @@ local function BuildText(page)
     DropdownKey(page, "OCB_TIMER_ALIGN", UI.NoColon(L["Alignment:"]), alignItems, "textTimerAlign", "RIGHT", ApplyText)
 
     page:Section(L["Text Color"])
-    page:ColorSwatch("OCB_TEXT_COLOR", L["Name & timer color"], nil, "ffffffff", TextColorHex, SetTextColorHex,
+    page:ColorSwatch("OCB_TEXT_COLOR", L["Name & timer color"], nil, "ffffffff", TextColorHex,
+        function(hex) SetTextColorHex(hex); UpdateSample() end,
         L["Reset"], { text = L["Preview"], tooltip = L["Preview Text"], onClick = function()
             ApplyText()
             PreviewSchool(Cfg("defaultSchool"))
@@ -601,7 +625,22 @@ end
 -- ============================================================
 
 local function BuildSchools(page)
-    page:Note(L["Enable \"Use school -> style assignments\" on the Style page to activate these."])
+    page:Note(L["Enable \"Use school -> style assignments\" to activate these."])
+    local default, get, set = KeyAccess("useThemeAssignments", ReapplyBlizzardHide, false)
+    page:ButtonCheckbox(L["Clear All Assignments"], function()
+        UI.Confirm(L["Clear All Assignments"] .. "?", function()
+            SetCfg("themeAssignments", {})
+            SetCfg("professionAssignments", {})
+            ReapplyBlizzardHide()
+            SCB.Options.RefreshWidgets()
+        end)
+    end, {
+        variable = "OCB_ASSIGNMENTS",
+        label = L["Use school -> style assignments"],
+        default = default,
+        get = function() return get() and true or false end,
+        set = set,
+    }, true)
 
     local assignItems = { {key="none", label=L["-- None (auto) --"]}, {key="blizzard", label=L["-- Blizzard UI --"]} }
     for _, item in ipairs(SortedStyleItems()) do assignItems[#assignItems+1] = item end
@@ -652,15 +691,6 @@ local function BuildSchools(page)
         end
     end
 
-    page:Button(L["Clear All Assignments"], L["Clear"], function()
-        UI.Confirm(L["Clear All Assignments"] .. "?", function()
-            SetCfg("themeAssignments", {})
-            SetCfg("professionAssignments", {})
-            ReapplyBlizzardHide()
-            SCB.Options.RefreshWidgets()
-        end)
-    end)
-
     -- The rows only cover the listed keys; Defaults clears the whole tables.
     page.extraKeys = { "themeAssignments", "professionAssignments" }
 end
@@ -692,8 +722,6 @@ local function GetAllRankIDs(spellName)
 end
 
 local function BuildSpells(page)
-    page:Note(L["Force a specific style for any spell by ID."])
-
     local selectedOverrideId
     local input, overrideList, historyList
 
@@ -761,7 +789,6 @@ local function BuildSpells(page)
         { text = L["Preview"], onClick = function(v) PreviewSchool(v) end })
 
     local defRanks, getRanks, setRanks = SessionValue(false)
-    page:Checkbox("OCB_ALL_RANKS", L["Apply to all ranks"], nil, defRanks, getRanks, setRanks)
 
     -- ---- Override list ----
     local function OverrideEntries()
@@ -788,7 +815,7 @@ local function BuildSpells(page)
         if overrideList.frame then overrideList.frame:Refresh() end
     end
 
-    page:Button(L["Add / Update Override"], L["Add / Update"], function()
+    page:ButtonCheckbox(L["Add / Update Override"], function()
         local sid = tonumber(input.state.text)
         if not sid or sid <= 0 then print(ADDON_PREFIX..L["Enter a valid spell ID."]); return end
         local style = getStyle()
@@ -803,7 +830,8 @@ local function BuildSpells(page)
         end
         selectedOverrideId = sid
         RefreshOverrides()
-    end)
+    end, { variable = "OCB_ALL_RANKS", label = L["Apply to all ranks"],
+        default = defRanks, get = getRanks, set = setRanks })
 
     overrideList = page:ListBox(132, OverrideEntries, function(button, entry)
         UI.SetListEntry(button, entry.icon, string.format("%s%s%s|r   %s%s|r %s   %s->|r  %s%s|r",
@@ -818,51 +846,53 @@ local function BuildSpells(page)
         if overrideList.frame then overrideList.frame:Redraw() end
     end, L["No spell overrides configured."])
 
-    page:Button(L["Remove Override"], L["Remove"], function()
-        if not selectedOverrideId then
-            print(ADDON_PREFIX..L["Select an override from the list first."])
-            return
-        end
-        local overrideId = selectedOverrideId
-        UI.Confirm(L["Remove the selected spell override?"], function()
-            OCBSpellOverrides.Remove(overrideId)
-            RefreshOverrides()
-        end)
-    end)
-
-    -- Remove the override of every rank of the selected spell.
-    page:Button(L["Remove Rank Overrides"], L["Remove"], function()
-        if not selectedOverrideId then
-            print(ADDON_PREFIX..L["Select an override from the list first."])
-            return
-        end
-        local overrideId = selectedOverrideId
-        local baseName = SpellInfo(overrideId)
-        if not baseName then
-            print(ADDON_PREFIX..L["Could not resolve the spell name."])
-            return
-        end
-        UI.Confirm(string.format(L["Remove all rank overrides for\n%s?"], baseName), function()
-            local removed = 0
-            local overrides = Cfg("spellThemeOverrides") or {}
-            for _, rankID in ipairs(GetAllRankIDs(baseName)) do
-                if overrides[rankID] or overrides[tostring(rankID)] then
-                    OCBSpellOverrides.Remove(rankID)
-                    removed = removed + 1
-                end
+    page:ButtonRow({
+        { text = L["Remove Override"], onClick = function()
+            if not selectedOverrideId then
+                print(ADDON_PREFIX..L["Select an override from the list first."])
+                return
             end
-            -- Nothing found through the spellbook: remove the selected ID.
-            if removed == 0 then OCBSpellOverrides.Remove(overrideId) end
-            RefreshOverrides()
-        end)
-    end)
+            local overrideId = selectedOverrideId
+            UI.Confirm(L["Remove the selected spell override?"], function()
+                OCBSpellOverrides.Remove(overrideId)
+                RefreshOverrides()
+            end)
+        end },
 
-    page:Button(L["Clear All Overrides"], L["Clear"], function()
-        UI.Confirm(L["Clear all spell overrides?"], function()
-            OCBSpellOverrides.Clear()
-            RefreshOverrides()
-        end)
-    end)
+        -- Remove the override of every rank of the selected spell.
+        { text = L["Remove Rank Overrides"], onClick = function()
+            if not selectedOverrideId then
+                print(ADDON_PREFIX..L["Select an override from the list first."])
+                return
+            end
+            local overrideId = selectedOverrideId
+            local baseName = SpellInfo(overrideId)
+            if not baseName then
+                print(ADDON_PREFIX..L["Could not resolve the spell name."])
+                return
+            end
+            UI.Confirm(string.format(L["Remove all rank overrides for\n%s?"], baseName), function()
+                local removed = 0
+                local overrides = Cfg("spellThemeOverrides") or {}
+                for _, rankID in ipairs(GetAllRankIDs(baseName)) do
+                    if overrides[rankID] or overrides[tostring(rankID)] then
+                        OCBSpellOverrides.Remove(rankID)
+                        removed = removed + 1
+                    end
+                end
+                -- Nothing found through the spellbook: remove the selected ID.
+                if removed == 0 then OCBSpellOverrides.Remove(overrideId) end
+                RefreshOverrides()
+            end)
+        end },
+
+        { text = L["Clear All Overrides"], onClick = function()
+            UI.Confirm(L["Clear all spell overrides?"], function()
+                OCBSpellOverrides.Clear()
+                RefreshOverrides()
+            end)
+        end },
+    })
 
     page.Refresh = function()
         RefreshOverrides()
@@ -906,20 +936,19 @@ local function BuildProfiles(page)
             UI.Confirm(string.format(L["Delete the profile \"%s\"?"], name), function()
                 Report(P:Delete(name))
             end)
-        end })
-
-    page:Button(L["New Profile"], L["New"], function()
-        UI.Prompt(L["Name of the new profile (copy of the current one):"], function(name)
-            Report(P:New(name, true))
-        end)
-    end, L["Creates a copy of the current profile and switches to it."])
-
-    page:Button(L["Reset Profile"], L["Reset"], function()
-        UI.Confirm(string.format(L["Reset the profile \"%s\" to the default settings?"], P:GetCurrent()), function()
-            P:Reset()
-            SCB.Options.RefreshWidgets()
-        end)
-    end, L["Sets every setting of the current profile back to its default."])
+        end, noLabel = true, extra = {
+            { text = L["New"], onClick = function()
+                UI.Prompt(L["Name of the new profile (copy of the current one):"], function(name)
+                    Report(P:New(name, true))
+                end)
+            end },
+            { text = L["Reset"], onClick = function()
+                UI.Confirm(string.format(L["Reset the profile \"%s\" to the default settings?"], P:GetCurrent()), function()
+                    P:Reset()
+                    SCB.Options.RefreshWidgets()
+                end)
+            end },
+        } })
 end
 
 -- ============================================================

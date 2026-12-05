@@ -56,7 +56,6 @@ L["Use school -> style assignments"] = "Zuweisungen Schule -> Stil verwenden"
 L["Default / Fixed Style"] = "Standard- / fester Stil"
 L["Used when detection is off, or for unknown schools."] = "Wird verwendet, wenn die Erkennung aus ist, oder für unbekannte Schulen."
 L["Preview Any Style"] = "Beliebigen Stil anzeigen"
-L["Pick a style to preview it."] = "Wähle einen Stil, um ihn anzuzeigen."
 
 -- ---- Text tab ----------------------------------------------
 L["Font"] = "Schriftart"
@@ -79,7 +78,7 @@ L["Name & timer color"] = "Farbe von Name & Timer"
 L["Preview Text"] = "Textvorschau"
 
 -- ---- Schools tab -------------------------------------------
-L["Enable \"Use school -> style assignments\" on the Style page to activate these."] = "Aktiviere „Zuweisungen Schule -> Stil verwenden“ auf der Seite Stil, um diese zu nutzen."
+L["Enable \"Use school -> style assignments\" to activate these."] = "Aktiviere „Zuweisungen Schule -> Stil verwenden“, um diese zu nutzen."
 L["School -> Style"] = "Schule -> Stil"
 L["School -> Profession Style"] = "Schule -> Berufsstil"
 L["Clear All Assignments"] = "Alle Zuweisungen löschen"
@@ -147,7 +146,6 @@ L["Void"] = "Leere"
 
 -- ---- Spells tab --------------------------------------------
 L["Per-Spell Style Override"] = "Stil pro Zauber erzwingen"
-L["Force a specific style for any spell by ID."] = "Erzwingt einen bestimmten Stil für einen Zauber anhand seiner ID."
 L["Recent Casts"] = "Letzte Zauber"
 L["Click a row to load that spell into the fields below."] = "Auf eine Zeile klicken, um den Zauber in die Felder unten zu laden."
 L["No spells cast yet."] = "Noch keine Zauber gewirkt."
@@ -194,24 +192,15 @@ L["Example:"] = "Beispiel:"
 -- ---- AddOn Options panel -----------------------------------
 L["Commands"] = "Befehle"
 
--- ---- Buttons on the pages ---------------------------------
-L["Add / Update"] = "Hinzufügen / Aktualisieren"
-L["Clear"] = "Leeren"
-L["Remove"] = "Entfernen"
-
 -- ---- Profiles page ---------------------------------------
 L["Profiles"] = "Profile"
 L["Profiles are shared by all your characters. Each character remembers the profile it uses."] = "Profile gelten für alle deine Charaktere. Jeder Charakter merkt sich sein Profil."
 L["Profile"] = "Profil"
 L["The profile this character uses."] = "Das Profil, das dieser Charakter verwendet."
-L["New Profile"] = "Neues Profil"
 L["New"] = "Neu"
-L["Creates a copy of the current profile and switches to it."] = "Erstellt eine Kopie des aktuellen Profils und wechselt zu ihr."
 L["Name of the new profile (copy of the current one):"] = "Name des neuen Profils (Kopie des aktuellen):"
 L["Delete"] = "Löschen"
 L["Delete the profile \"%s\"?"] = "Das Profil „%s“ löschen?"
-L["Reset Profile"] = "Profil zurücksetzen"
-L["Sets every setting of the current profile back to its default."] = "Setzt jede Einstellung des aktuellen Profils auf ihren Standardwert zurück."
 L["Reset the profile \"%s\" to the default settings?"] = "Das Profil „%s“ auf die Standardeinstellungen zurücksetzen?"
 L["Invalid profile name"] = "Ungültiger Profilname"
 L["Profile already exists"] = "Das Profil existiert bereits"

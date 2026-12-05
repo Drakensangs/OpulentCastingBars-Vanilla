@@ -56,7 +56,6 @@ L["Use school -> style assignments"] = "계열 -> 스타일 지정 사용"
 L["Default / Fixed Style"] = "기본 / 고정 스타일"
 L["Used when detection is off, or for unknown schools."] = "감지가 꺼져 있거나 알 수 없는 계열일 때 사용됩니다."
 L["Preview Any Style"] = "스타일 미리보기"
-L["Pick a style to preview it."] = "스타일을 선택하면 미리 볼 수 있습니다."
 
 -- ---- Text tab ----------------------------------------------
 L["Font"] = "글꼴"
@@ -79,7 +78,7 @@ L["Name & timer color"] = "이름 및 타이머 색상"
 L["Preview Text"] = "글자 미리보기"
 
 -- ---- Schools tab -------------------------------------------
-L["Enable \"Use school -> style assignments\" on the Style page to activate these."] = "스타일 페이지에서 \"계열 -> 스타일 지정 사용\"을 켜야 적용됩니다."
+L["Enable \"Use school -> style assignments\" to activate these."] = "\"계열 -> 스타일 지정 사용\"을 켜야 적용됩니다."
 L["School -> Style"] = "계열 -> 스타일"
 L["School -> Profession Style"] = "계열 -> 전문 기술 스타일"
 L["Clear All Assignments"] = "모든 지정 해제"
@@ -147,7 +146,6 @@ L["Void"] = "공허"
 
 -- ---- Spells tab --------------------------------------------
 L["Per-Spell Style Override"] = "주문별 스타일 지정"
-L["Force a specific style for any spell by ID."] = "주문 ID로 특정 주문에 원하는 스타일을 지정합니다."
 L["Recent Casts"] = "최근 시전"
 L["Click a row to load that spell into the fields below."] = "줄을 클릭하면 아래 입력란에 해당 주문을 불러옵니다."
 L["No spells cast yet."] = "아직 시전한 주문이 없습니다."
@@ -194,24 +192,15 @@ L["Example:"] = "예시:"
 -- ---- AddOn Options panel -----------------------------------
 L["Commands"] = "명령어"
 
--- ---- Buttons on the pages ---------------------------------
-L["Add / Update"] = "추가 / 갱신"
-L["Clear"] = "비우기"
-L["Remove"] = "제거"
-
 -- ---- Profiles page ---------------------------------------
 L["Profiles"] = "프로필"
 L["Profiles are shared by all your characters. Each character remembers the profile it uses."] = "프로필은 모든 캐릭터가 함께 사용합니다. 각 캐릭터는 자신이 사용하는 프로필을 기억합니다."
 L["Profile"] = "프로필"
 L["The profile this character uses."] = "이 캐릭터가 사용하는 프로필입니다."
-L["New Profile"] = "새 프로필"
 L["New"] = "새로 만들기"
-L["Creates a copy of the current profile and switches to it."] = "현재 프로필의 복사본을 만들고 그 프로필로 전환합니다."
 L["Name of the new profile (copy of the current one):"] = "새 프로필 이름 (현재 프로필 복사):"
 L["Delete"] = "삭제"
 L["Delete the profile \"%s\"?"] = "\"%s\" 프로필을 삭제하시겠습니까?"
-L["Reset Profile"] = "프로필 초기화"
-L["Sets every setting of the current profile back to its default."] = "현재 프로필의 모든 설정을 기본값으로 되돌립니다."
 L["Reset the profile \"%s\" to the default settings?"] = "\"%s\" 프로필을 기본 설정으로 초기화하시겠습니까?"
 L["Invalid profile name"] = "잘못된 프로필 이름입니다"
 L["Profile already exists"] = "이미 있는 프로필입니다"
